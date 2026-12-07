@@ -14,9 +14,10 @@ import java.util.UUID;
 
 @Getter
 @Setter(AccessLevel.PRIVATE)
-@EntityListeners(AuditingEntityListener.class)
 @MappedSuperclass
-public abstract class AbstractAuditableAggregateRoot<T extends AbstractAggregateRoot<T>> extends AbstractAggregateRoot<T> {
+@EntityListeners(AuditingEntityListener.class)
+public abstract class AbstractAuditableAggregateRoot<T extends AbstractAggregateRoot<T>>
+        extends AbstractAggregateRoot<T> {
 
      @CreatedBy
      protected UUID createdByUserId;

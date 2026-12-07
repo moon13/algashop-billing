@@ -13,143 +13,131 @@ import java.util.*;
 
 @Setter(AccessLevel.PRIVATE)
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 public class Invoice extends AbstractAuditableAggregateRoot<Invoice> {
 
-     @Id
-     @EqualsAndHashCode.Include
-     private UUID id;
-     private String orderId;
-     private UUID customerId;
-     private OffsetDateTime issuedAt;
-     private OffsetDateTime paidAt;
-     private OffsetDateTime canceledAt;
-     private OffsetDateTime expiresAt;
+    @Id
+    @EqualsAndHashCode.Include
+    private UUID id;
+    private String orderId;
+    private UUID customerId;
 
-     private BigDecimal totalAmount;
+    private OffsetDateTime issuedAt;
+    private OffsetDateTime paidAt;
+    private OffsetDateTime canceledAt;
+    private OffsetDateTime expiresAt;
 
-     @Enumerated(EnumType.STRING)
-     private InvoiceStatus status;
+    private BigDecimal totalAmount;
 
-     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-     private PaymentSettings paymentSettings;
+    @Enumerated(EnumType.STRING)
+    private InvoiceStatus status;
 
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    private PaymentSettings paymentSettings;
 
-     @ElementCollection
-     @CollectionTable(name="invoice_line_item",
-     joinColumns = @JoinColumn (name="invoice_id"))
-     private Set<LineItem> items = new HashSet<>();
+    @ElementCollection
+    @CollectionTable(name = "invoice_line_item",
+            joinColumns = @JoinColumn(name = "invoice_id"))
+    private Set<LineItem> items = new HashSet<>();
 
-     @Embedded
-     private Payer payer;
+    @Embedded
+    private Payer payer;
 
-     private String cancelReason;
+    private String cancelReason;
 
+    public static Invoice issue(String orderId,
+                                UUID customerId,
+                                Payer payer,
+                                Set<LineItem> items) {
+        Objects.requireNonNull(customerId);
+        Objects.requireNonNull(payer);
+        Objects.requireNonNull(items);
 
-     public static Invoice issue(String orderId, UUID customerId,
-                                 Payer payer, Set<LineItem> items) {
-         Objects.requireNonNull(customerId);
-         Objects.requireNonNull(payer);
-         Objects.requireNonNull(items);
+        if (StringUtils.isBlank(orderId)) {
+            throw new IllegalArgumentException();
+        }
 
-         if(StringUtils.isBlank(orderId)){
-             throw new IllegalArgumentException();
-         }
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException();
+        }
 
-         if(items.isEmpty()){
-             throw new IllegalArgumentException();
-         }
+        BigDecimal totalAmount = items.stream().map(LineItem::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-          BigDecimal totalAmount = items.stream().map(LineItem::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
-         Invoice invoice = new Invoice(
-                 IdGenerator.generateTimeBasedUUID(),
-                 orderId,
-                 customerId,
-                 OffsetDateTime.now(),
-                 null,
-                 null,
-                 OffsetDateTime.now().plusDays(3),
-                 totalAmount,
-                 InvoiceStatus.UNPAID,
-                 null,
-                 items,
-                 payer,
-                 null
-         );
-
-         invoice.registerEvent(new InvoiceIssuedEvent(invoice.getId(), invoice.getCustomerId(),
-                 invoice.getOrderId(), invoice.getIssuedAt()));
-
-         return invoice;
-
-     }
-
-     public Set<LineItem> getItems() {
-          return Collections.unmodifiableSet(this.items);
-
-     }
-
-     public boolean isCanceled(){
-         return InvoiceStatus.CANCELED.equals(this.status);
-     }
-
-
-    public boolean isUnpaid(){
-        return InvoiceStatus.UNPAID.equals(this.status);
+        Invoice invoice = new Invoice(
+                IdGenerator.generateTimeBasedUUID(),
+                orderId,
+                customerId,
+                OffsetDateTime.now(),
+                null,
+                null,
+                OffsetDateTime.now().plusDays(3),
+                totalAmount,
+                InvoiceStatus.UNPAID,
+                null,
+                items,
+                payer,
+                null
+        );
+        invoice.registerEvent(new InvoiceIssuedEvent(invoice.getId(),
+                invoice.getCustomerId(), invoice.getOrderId(), invoice.getIssuedAt()));
+        return invoice;
     }
 
-
-    public boolean isPaid(){
-        return InvoiceStatus.PAID.equals(this.status);
+    public Set<LineItem> getItems() {
+        return Collections.unmodifiableSet(this.items);
     }
 
-     public void markAsPaid() {
-          if(!this.isUnpaid()){
-              throw new DomainException(String.format("Invoice %s with status %s cannot be marked as paid",
-                      this.getId(),this.getStatus().toString().toLowerCase()));
-          }
+    public boolean isCanceled() {
+        return InvoiceStatus.CANCELED.equals(this.getStatus());
+    }
 
-          setPaidAt(OffsetDateTime.now());
-          setStatus(InvoiceStatus.PAID);
-          registerEvent(new InvoicePaidEvent(this.getId(),this.getCustomerId(),this.getOrderId(),this.getPaidAt()));
-     }
+    public boolean isUnpaid() {
+        return InvoiceStatus.UNPAID.equals(this.getStatus());
+    }
 
-      public void cancel(String cancelReason) {
-             if (this.isCanceled()){
-                 throw new DomainException(String.format("Invoice %s is already canceled ", this.getId()));
-             }
-            setCancelReason(cancelReason);
-            setCanceledAt(OffsetDateTime.now());
-            setStatus(InvoiceStatus.CANCELED);
-            registerEvent(new InvoiceCanceledEvent(this.getId(),this.getCustomerId(),this.getOrderId(),this.getCanceledAt()));
+    public boolean isPaid() {
+        return InvoiceStatus.PAID.equals(this.getStatus());
+    }
 
-      }
+    public void markAsPaid() {
+        if (!isUnpaid()) {
+            throw new DomainException(String.format("Invoice %s with status %s cannot be marked as paid",
+                    this.getId(), this.getStatus().toString().toLowerCase()));
+        }
+        setPaidAt(OffsetDateTime.now());
+        setStatus(InvoiceStatus.PAID);
+        registerEvent(new InvoicePaidEvent(this.getId(), this.getCustomerId(), this.getOrderId(), this.getPaidAt()));
+    }
 
-      public void assignPaymentGatewayCode(String code) {
+    public void cancel(String cancelReason) {
+        if (isCanceled()) {
+            throw new DomainException(String.format("Invoice %s is already canceled", this.getId()));
+        }
+        setCancelReason(cancelReason);
+        setCanceledAt(OffsetDateTime.now());
+        setStatus(InvoiceStatus.CANCELED);
+        registerEvent(new InvoiceCanceledEvent(this.getId(), this.getCustomerId(), this.getOrderId(), this.getCanceledAt()));
+    }
 
-           if(!this.isUnpaid()){
-               throw new DomainException(String.format("Invoice %s with status %s cannot be edited ",
-                       this.getId(), this.getStatus().toString().toLowerCase()));
-           }
-          if (this.getPaymentSettings() == null) { //Nova validação
-              throw new DomainException("Invoice has no payment settings");
-          }
-            this.getPaymentSettings().assignGatewayCode(code);
+    public void assignPaymentGatewayCode(String code) {
+        if (!isUnpaid()) {
+            throw new DomainException(String.format("Invoice %s with status %s cannot be edited",
+                    this.getId(), this.getStatus().toString().toLowerCase()));
+        }
+        this.getPaymentSettings().assignGatewayCode(code);
+    }
 
-     }
-
-      public void changePaymentSettings(PaymentMethod method, UUID creditCard) {
-          if(!this.isUnpaid()){
-              throw new DomainException(String.format("Invoice %s with status %s cannot be edited ",
-                      this.getId(), this.getStatus().toString().toLowerCase()));
-          }
-            PaymentSettings paymentSettings = PaymentSettings.brandNew(method,creditCard);
-            paymentSettings.setInvoice(this);
-            this.setPaymentSettings(paymentSettings);
-      }
-
-
+    public void changePaymentSettings(PaymentMethod method, UUID creditCardId) {
+        if (!isUnpaid()) {
+            throw new DomainException(String.format("Invoice %s with status %s cannot be edited",
+                    this.getId(), this.getStatus().toString().toLowerCase()));
+        }
+        PaymentSettings paymentSettings = PaymentSettings.brandNew(method, creditCardId);
+        paymentSettings.setInvoice(this);
+        this.setPaymentSettings(paymentSettings);
+    }
 }

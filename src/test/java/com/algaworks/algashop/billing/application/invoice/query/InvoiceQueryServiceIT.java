@@ -1,6 +1,5 @@
 package com.algaworks.algashop.billing.application.invoice.query;
 
-
 import com.algaworks.algashop.billing.domain.model.invoice.Invoice;
 import com.algaworks.algashop.billing.domain.model.invoice.InvoiceRepository;
 import com.algaworks.algashop.billing.domain.model.invoice.InvoiceTestDataBuilder;
@@ -15,21 +14,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class InvoiceQueryServiceIT {
 
-     @Autowired
-     private InvoiceQueryService invoiceQueryService;
+    @Autowired
+    private InvoiceQueryService invoiceQueryService;
 
-     @Autowired
-     private InvoiceRepository invoiceRepository;
+    @Autowired
+    private InvoiceRepository invoiceRepository;
 
     @Test
-    public void shouldFindOrderById() {
+    public void shouldFindByOrderId() {
+        Invoice invoice = InvoiceTestDataBuilder.anInvoice().build();
+        invoice.changePaymentSettings(PaymentMethod.GATEWAY_BALANCE, null);
+        invoiceRepository.saveAndFlush(invoice);
+        InvoiceOutput invoiceOutput = invoiceQueryService.findByOrderId(invoice.getOrderId());
 
-      Invoice invoice = InvoiceTestDataBuilder.anInvoice().build();
-      invoice.changePaymentSettings(PaymentMethod.GATEWAY_BALANCE,null);
-      invoiceRepository.saveAndFlush(invoice);
-      InvoiceOutput invoiceOutput = invoiceQueryService.findByOrderId(invoice.getOrderId());
-      Assertions.assertThat(invoiceOutput.getId()).isEqualTo(invoice.getId());
-
+        Assertions.assertThat(invoiceOutput.getId()).isEqualTo(invoice.getId());
     }
 
 }

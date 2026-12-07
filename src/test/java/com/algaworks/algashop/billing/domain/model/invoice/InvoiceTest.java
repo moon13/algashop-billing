@@ -78,7 +78,7 @@ class InvoiceTest {
         invoice.changePaymentSettings(PaymentMethod.CREDIT_CARD, creditCardId);
         Assertions.assertWith(invoice,
                 i -> Assertions.assertThat(i.getPaymentSettings()).isNotNull(),
-                i -> Assertions.assertThat(i.getPaymentSettings().getPaymentMethod()).isEqualTo(PaymentMethod.CREDIT_CARD),
+                i -> Assertions.assertThat(i.getPaymentSettings().getMethod()).isEqualTo(PaymentMethod.CREDIT_CARD),
                 i -> Assertions.assertThat(i.getPaymentSettings().getCreditCardId()).isEqualTo(creditCardId));
     }
 

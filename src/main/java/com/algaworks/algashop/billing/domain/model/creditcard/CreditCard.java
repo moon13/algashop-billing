@@ -1,6 +1,5 @@
 package com.algaworks.algashop.billing.domain.model.creditcard;
 
-
 import com.algaworks.algashop.billing.domain.model.IdGenerator;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -13,8 +12,8 @@ import java.util.UUID;
 
 @Setter(AccessLevel.PRIVATE)
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 public class CreditCard {
@@ -24,23 +23,23 @@ public class CreditCard {
      private UUID id;
      private OffsetDateTime createdAt;
      private UUID customerId;
-
      private String lastNumbers;
      private String brand;
      private Integer expMonth;
      private Integer expYear;
-
      private String gatewayCode;
 
-     public static CreditCard brandNew(UUID customerId, String lastNumbers,
-                                       String brand, Integer expMonth,
-                                       Integer expYear, String gatewayCode) {
-
+     public static CreditCard brandNew(UUID customerId,
+                                       String lastNumbers,
+                                       String brand,
+                                       Integer expMonth,
+                                       Integer expYear,
+                                       String gatewayCreditCardCode) {
           Objects.requireNonNull(customerId);
           Objects.requireNonNull(expMonth);
           Objects.requireNonNull(expYear);
 
-          if(StringUtils.isAnyBlank(lastNumbers,brand,gatewayCode)){
+          if (StringUtils.isAnyBlank(lastNumbers, brand, gatewayCreditCardCode)) {
                throw new IllegalArgumentException();
           }
 
@@ -52,15 +51,14 @@ public class CreditCard {
                   brand,
                   expMonth,
                   expYear,
-                  gatewayCode
+                  gatewayCreditCardCode
           );
      }
 
      public void setGatewayCode(String gatewayCode) {
-          if(StringUtils.isBlank(gatewayCode)){
-                throw new IllegalArgumentException();
+          if (StringUtils.isBlank(gatewayCode)) {
+               throw new IllegalArgumentException();
           }
           this.gatewayCode = gatewayCode;
-
      }
 }

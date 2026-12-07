@@ -1,19 +1,18 @@
 package com.algaworks.algashop.billing.domain.model.invoice;
 
-
 import com.algaworks.algashop.billing.domain.model.DomainException;
 import com.algaworks.algashop.billing.domain.model.IdGenerator;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.util.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
 import java.util.UUID;
 
 @Setter(AccessLevel.PRIVATE)
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 public class PaymentSettings {
@@ -25,37 +24,34 @@ public class PaymentSettings {
     private String gatewayCode;
 
     @Enumerated(EnumType.STRING)
-    private PaymentMethod paymentMethod;
+    private PaymentMethod method;
 
     @OneToOne(mappedBy = "paymentSettings")
     @Getter(AccessLevel.PRIVATE)
     @Setter(AccessLevel.PACKAGE)
     private Invoice invoice;
 
-    public static PaymentSettings brandNew(PaymentMethod method, UUID creditCard) {
+    static PaymentSettings brandNew(PaymentMethod method, UUID creditCardId) {
         Objects.requireNonNull(method);
-        if (method.equals(PaymentMethod.CREDIT_CARD)){
-            Objects.requireNonNull(creditCard);
+        if (method.equals(PaymentMethod.CREDIT_CARD)) {
+            Objects.requireNonNull(creditCardId);
         }
         return new PaymentSettings(
                 IdGenerator.generateTimeBasedUUID(),
-                creditCard,
+                creditCardId,
                 null,
                 method,
                 null
-
         );
-
     }
 
     void assignGatewayCode(String gatewayCode) {
-        if(StringUtils.isEmpty(gatewayCode)){
+        if (StringUtils.isBlank(gatewayCode)) {
             throw new IllegalArgumentException();
         }
-        if(this.gatewayCode != null){
+        if (this.getGatewayCode() != null) {
             throw new DomainException("Gateway code already assigned");
         }
-
         setGatewayCode(gatewayCode);
     }
 }

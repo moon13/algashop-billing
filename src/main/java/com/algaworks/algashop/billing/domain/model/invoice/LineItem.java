@@ -9,11 +9,10 @@ import java.util.Objects;
 
 @Getter
 @Setter(AccessLevel.PRIVATE)
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Embeddable
 public class LineItem {
-
      private Integer number;
      private String name;
      private BigDecimal amount;
@@ -21,15 +20,15 @@ public class LineItem {
      @Builder
      public LineItem(Integer number, String name, BigDecimal amount) {
           FieldValidations.requiresNonBlank(name);
-          Objects.requireNonNull(amount);
           Objects.requireNonNull(number);
+          Objects.requireNonNull(amount);
 
-          if(amount.compareTo(BigDecimal.ZERO) <= 0 ) {
-               throw  new IllegalArgumentException();
+          if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+               throw new IllegalArgumentException();
           }
 
-          if(number <= 0){
-               throw  new IllegalArgumentException();
+          if (number <= 0) {
+               throw new IllegalArgumentException();
           }
 
           this.number = number;
