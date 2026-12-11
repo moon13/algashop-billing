@@ -2,8 +2,8 @@ package com.algaworks.algashop.billing.infrastructure.payment;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import org.antlr.v4.runtime.misc.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
@@ -13,28 +13,25 @@ import org.springframework.validation.annotation.Validated;
 @Data
 @Validated
 public class AlgaShopPaymentProperties {
-
-     @NotNull
+    @NotNull
     private AlgaShopPaymentProvider provider;
 
-     @NotNull
-     @Valid
-     private FastPayProperties fastPay;
+    @NotNull
+    @Valid
+    private FastpayProperties fastpay;
 
-     public enum AlgaShopPaymentProvider {
+    public enum AlgaShopPaymentProvider {
+        FAKE,
+        FASTPAY
+    }
 
-         FAKE,
-         FASTPAY
-     }
+    @Validated
+    @Data
+    public static class FastpayProperties {
+        @NotBlank
+        private String hostname;
 
-     @Validated
-     @Data
-     public static class FastPayProperties {
-         @NotBlank
-         private String hostName;
-
-         @NotBlank
-         private String privateToken;
-
-     }
+        @NotBlank
+        private String privateToken;
+    }
 }
