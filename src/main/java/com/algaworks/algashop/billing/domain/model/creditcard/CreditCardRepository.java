@@ -1,10 +1,16 @@
 package com.algaworks.algashop.billing.domain.model.creditcard;
 
+import com.algaworks.algashop.billing.application.creditcard.query.CreditCardOutput;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.Optional;
 
 public interface CreditCardRepository extends JpaRepository<CreditCard, UUID> {
 
 
+    Optional<CreditCard> findByCustomerIdAndId(UUID customerId, UUID creditCardId);
+
+    List<CreditCardOutput> findAllByCustomerId(UUID customerId);
 }
