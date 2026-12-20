@@ -12,31 +12,18 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class InvoicingService {
 
-        private final InvoiceRepository invoiceRepository;
+    private final InvoiceRepository invoiceRepository;
 
-        public Invoice issue(String orderId, UUID customerId,Payer payer, Set<LineItem> items) {
-
-            if (invoiceRepository.existsByOrderId(orderId)) {
-                throw new DomainException(String.format("Invoice already exists for order %s", orderId));
-            }
-            return Invoice.issue(orderId, customerId, payer, items);
+    public Invoice issue(String orderId, UUID customerId, Payer payer, Set<LineItem> items) {
+        if (invoiceRepository.existsByOrderId(orderId)) {
+            throw new DomainException(String.format("Invoice already exists for order %s", orderId));
         }
+        return Invoice.issue(orderId, customerId, payer, items);
+    }
 
-        public void assignPayment(Invoice invoice, Payment payment) {
-            invoice.assignPaymentGatewayCode(payment.getGatewayCode());
-            switch(payment.getStatus()){
-                case FAILED -> {
-                    invoice.cancel("Payment Failed");
-                }
-                case REFUNDED -> {
-                    invoice.cancel("Payment Refunded");
+    public void assignPayment(Invoice invoice, Payment payment) {
+        invoice.assignPaymentGatewayCode(payment.getGatewayCode());
+        invoice.updatePaymentStatus(payment.getStatus());
+    }
 
-                }
-                case PAID -> {
-                    invoice.markAsPaid();
-                }
-
-            }
-
-        }
 }
