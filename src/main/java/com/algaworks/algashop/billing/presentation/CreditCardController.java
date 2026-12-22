@@ -1,4 +1,4 @@
-package com.algaworks.algashop.billing.presentaton;
+package com.algaworks.algashop.billing.presentation;
 
 
 import com.algaworks.algashop.billing.application.creditcard.management.CreditCardManagementService;
