@@ -48,16 +48,16 @@ public class InvoiceManagementApplicationService {
     public void processPayment(UUID invoiceId){
         Invoice invoice = invoiceRepository.findById(invoiceId).orElseThrow(() -> new InvoiceNotFoundException());
         PaymentRequest paymentRequest = toPaymentRequest(invoice);
-        Payment payment = null;
-        try {
-            payment =  paymentGatewayService.capture(paymentRequest);
-        } catch (Exception e) {
-            String errorMessage = "Payment capture failed";
-            log.error(errorMessage,e);
-            invoice.cancel(errorMessage);
-            invoiceRepository.saveAndFlush(invoice);
-            return;
-        }
+        //Payment payment = null;
+       // try {
+          Payment  payment =  paymentGatewayService.capture(paymentRequest);
+       // } catch (Exception e) {
+        ///    String errorMessage = "Payment capture failed";
+         //   log.error(errorMessage,e);
+        //    invoice.cancel(errorMessage);
+        //    invoiceRepository.saveAndFlush(invoice);
+         //   return;
+        //}
         invoicingService.assignPayment(invoice,payment);
         invoiceRepository.saveAndFlush(invoice);
 

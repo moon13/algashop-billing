@@ -17,6 +17,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -41,7 +42,7 @@ public class PaymentGatewayServiceFastpayImpl implements PaymentGatewayService {
             response = fastpayPaymentAPIClient.capture(input);
         } catch (ResourceAccessException e) {
             throw new GatewayTimeoutException("Fastpay API Timeout", e);
-        } catch (HttpClientErrorException e) {
+        } catch (RestClientException e) {
             throw new BadGatewayException("Fastpay API Bad Gateway", e);
         }
 
@@ -55,7 +56,7 @@ public class PaymentGatewayServiceFastpayImpl implements PaymentGatewayService {
             response = fastpayPaymentAPIClient.findById(gatewayCode);
         } catch (ResourceAccessException e) {
             throw new GatewayTimeoutException("Fastpay API Timeout", e);
-        } catch (HttpClientErrorException e) {
+        } catch (RestClientException e) {
             throw new BadGatewayException("Fastpay API Bad Gateway", e);
         }
 

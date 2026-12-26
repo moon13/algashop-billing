@@ -18,8 +18,9 @@ public class LineItemInput {
     @NotBlank
     private String name;
     @NotNull
-    private BigDecimal amount;
-    @NotNull
     @Positive
-    private Integer quantity;
+    private BigDecimal amount;
+  //  @NotNull
+   // @Positive
+  //  private Integer quantity;
 }

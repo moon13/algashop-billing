@@ -22,10 +22,11 @@ public class GenerateInvoiceInput{
     @NotNull
     private UUID customerId;
     @NotNull
+    @Valid
     private PaymentSettingsInput paymentSettings;
     @NotNull
     @Valid
     private PayerData payer;
     @NotEmpty
-    private List<LineItemInput> items;
+    private List<@NotNull @Valid LineItemInput> items;
 }

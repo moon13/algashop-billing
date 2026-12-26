@@ -28,11 +28,11 @@ public class InvoiceController {
                                   @Valid @RequestBody GenerateInvoiceInput input) {
         input.setOrderId(orderId);
         UUID invoiceId = invoiceManagementApplicationService.generate(input);
-        try {
+       // try {
             invoiceManagementApplicationService.processPayment(invoiceId);
-        } catch (Exception e) {
-            log.error(String.format("Error when processing payment for invoice %s", invoiceId), e);
-        }
+       // } catch (Exception e) {
+         //   log.error(String.format("Error when processing payment for invoice %s", invoiceId), e);
+      //  }
         return invoiceQueryService.findByOrderId(orderId);
     }
 

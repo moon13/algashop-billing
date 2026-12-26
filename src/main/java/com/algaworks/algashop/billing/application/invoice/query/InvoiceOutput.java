@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.OffsetTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Data
@@ -19,10 +19,10 @@ public class InvoiceOutput {
     private UUID id;
     private String orderId;
     private UUID customerId;
-    private OffsetTime issuedAt;
-    private OffsetTime paidAt;
-    private OffsetTime canceledAt;
-    private OffsetTime expiresAt;
+    private OffsetDateTime issuedAt;
+    private OffsetDateTime paidAt;
+    private OffsetDateTime canceledAt;
+    private OffsetDateTime expiresAt;
     private BigDecimal totalAmount;
     private InvoiceStatus status;
     private PayerData payer;
