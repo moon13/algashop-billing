@@ -24,15 +24,16 @@ public class InvoiceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public InvoiceOutput generate(@PathVariable String orderId,
-                                  @Valid @RequestBody GenerateInvoiceInput input) {
+    public InvoiceOutput generate(
+            @PathVariable String orderId,
+            @Valid @RequestBody GenerateInvoiceInput input) {
+
         input.setOrderId(orderId);
+
         UUID invoiceId = invoiceManagementApplicationService.generate(input);
-       // try {
-            invoiceManagementApplicationService.processPayment(invoiceId);
-       // } catch (Exception e) {
-         //   log.error(String.format("Error when processing payment for invoice %s", invoiceId), e);
-      //  }
+
+        invoiceManagementApplicationService.processPayment(invoiceId);
+
         return invoiceQueryService.findByOrderId(orderId);
     }
 

@@ -31,7 +31,8 @@ public class InvoiceManagementApplicationService {
     @Transactional
     public UUID generate(GenerateInvoiceInput input) {
         PaymentSettingsInput paymentSettings = input.getPaymentSettings();
-        verifyCreditCardId(paymentSettings.getCreditCardId());
+
+        verifyCreditCardId(input.getCustomerId(), paymentSettings.getCreditCardId());
 
         Payer payer = convertToPayer(input.getPayer());
         Set<LineItem> items = convertToLineItems(input.getItems());
@@ -46,19 +47,15 @@ public class InvoiceManagementApplicationService {
 
     @Transactional
     public void processPayment(UUID invoiceId){
-        Invoice invoice = invoiceRepository.findById(invoiceId).orElseThrow(() -> new InvoiceNotFoundException());
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new InvoiceNotFoundException());
+
         PaymentRequest paymentRequest = toPaymentRequest(invoice);
-        //Payment payment = null;
-       // try {
-          Payment  payment =  paymentGatewayService.capture(paymentRequest);
-       // } catch (Exception e) {
-        ///    String errorMessage = "Payment capture failed";
-         //   log.error(errorMessage,e);
-        //    invoice.cancel(errorMessage);
-        //    invoiceRepository.saveAndFlush(invoice);
-         //   return;
-        //}
-        invoicingService.assignPayment(invoice,payment);
+
+        Payment payment = paymentGatewayService.capture(paymentRequest);
+
+        invoicingService.assignPayment(invoice, payment);
+
         invoiceRepository.saveAndFlush(invoice);
 
     }
@@ -108,8 +105,9 @@ public class InvoiceManagementApplicationService {
                 .build();
     }
 
-    private void verifyCreditCardId(UUID creditCardId) {
-        if (creditCardId != null && !creditCardRepository.existsById(creditCardId)) {
+    private void verifyCreditCardId(UUID customerId, UUID creditCardId) {
+        if (creditCardId != null &&
+                creditCardRepository.findByCustomerIdAndId(customerId, creditCardId).isEmpty()) {
             throw new CreditCardNotFoundException();
         }
     }
