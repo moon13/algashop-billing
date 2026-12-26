@@ -1,6 +1,8 @@
 package com.algaworks.algashop.billing.application.invoice.management;
 
+import com.algaworks.algashop.billing.domain.model.DomainException;
 import com.algaworks.algashop.billing.domain.model.creditcard.CreditCard;
+import com.algaworks.algashop.billing.domain.model.creditcard.CreditCardNotFoundException;
 import com.algaworks.algashop.billing.domain.model.creditcard.CreditCardRepository;
 import com.algaworks.algashop.billing.domain.model.creditcard.CreditCardTestDataBuilder;
 import com.algaworks.algashop.billing.domain.model.invoice.*;
@@ -82,6 +84,67 @@ class InvoiceManagementApplicationServiceIT {
 
             Mockito.verify(invoiceEventListener).listen(Mockito.any(InvoiceIssuedEvent.class));
       }
+
+      @Test
+      public void shouldNotCreateInvoiceWhenCreditCardCustomerIdIsDifferentFromInvoiceCustomerId() {
+
+            UUID customerAId = UUID.randomUUID();
+
+            CreditCard creditCardA = CreditCardTestDataBuilder
+                    .aCreditCard()
+                    .customerId(customerAId)
+                    .build();
+
+            creditCardRepository.saveAndFlush(creditCardA);
+
+            UUID customerBId = UUID.randomUUID();
+
+            GenerateInvoiceInput input = GenerateInvoiceInputTestDataBuilder
+                    .anInput()
+                    .customerId(customerBId)
+                    .build();
+
+            input.setPaymentSettings(
+                    PaymentSettingsInput.builder()
+                            .creditCardId(creditCardA.getId())
+                            .method(PaymentMethod.CREDIT_CARD)
+                            .build()
+            );
+
+            Assertions.assertThatThrownBy(() -> applicationService.generate(input))
+                    .isInstanceOf(CreditCardNotFoundException.class);
+
+            Assertions.assertThat(invoiceRepository.existsByOrderId(input.getOrderId()))
+                    .isFalse();
+      }
+
+      @Test
+      public void shouldNotGenerateNewInvoiceWithSameOrderId() {
+
+            GenerateInvoiceInput input = GenerateInvoiceInputTestDataBuilder
+                    .anInput()
+                    .build();
+
+            input.setPaymentSettings(
+                    PaymentSettingsInput.builder()
+                            .method(PaymentMethod.GATEWAY_BALANCE)
+                            .build()
+            );
+
+            // Generate the first invoice
+            UUID firstInvoiceId = applicationService.generate(input);
+
+            // Attempt to generate another invoice for the same order
+            Assertions.assertThatThrownBy(() -> applicationService.generate(input))
+                    .isInstanceOf(DomainException.class)
+                    .hasMessageContaining("Invoice already exists for order");
+
+            // Verify that only one invoice exists for this order
+            Assertions.assertThat(invoiceRepository.count())
+                    .isEqualTo(1);
+      }
+
+
 
       @Test
       public void shouldGenerateInvoiceWithGatewayBalanceAsPayment() {
