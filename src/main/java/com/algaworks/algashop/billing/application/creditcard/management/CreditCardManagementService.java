@@ -33,13 +33,23 @@ public class CreditCardManagementService {
           return creditCard.getId();
      }
 
-     @Transactional
-     public void delete(UUID customerId, UUID creditCardId) {
+    @Transactional
+    public void delete(UUID customerId, UUID creditCardId) {
+        System.out.println("Customer ID: " + customerId);
+        System.out.println("Credit Card ID: " + creditCardId);
 
-         var creditCard = creditCardRepository.findByCustomerIdAndId(customerId, creditCardId)
-                 .orElseThrow(() -> new CreditCardNotFoundException());
+        var creditCard = creditCardRepository
+                .findByCustomerIdAndId(customerId, creditCardId)
+                .orElseThrow(() -> new CreditCardNotFoundException());
 
-         creditCardRepository.delete(creditCard);
-         creditCardProviderService.delete(creditCard.getGatewayCode());
-     }
+        System.out.println("Card found. Gateway code: " + creditCard.getGatewayCode());
+
+        creditCardRepository.delete(creditCard);
+
+        System.out.println("Local card scheduled for deletion.");
+
+        creditCardProviderService.delete(creditCard.getGatewayCode());
+
+        System.out.println("Fastpay deletion completed.");
+    }
 }

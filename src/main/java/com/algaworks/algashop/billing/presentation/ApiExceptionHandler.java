@@ -35,12 +35,15 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         problemDetail.setDetail("One or more fields are invalid");
         problemDetail.setType(URI.create("/errors/invalid-fields"));
 
-        Map<String, String> fieldErrors = ex.getBindingResult().getAllErrors().stream().collect(
-                Collectors.toMap(
-                        objectError -> ((FieldError) objectError).getField(),
-                        objectError -> messageSource.getMessage(objectError, LocaleContextHolder.getLocale())
-                )
-        );
+        Map<String, String> fieldErrors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .collect(Collectors.toMap(
+                        FieldError::getField,
+                        error -> messageSource.getMessage(
+                                error, LocaleContextHolder.getLocale()),
+                        (existing, replacement) -> existing
+                ));
 
         problemDetail.setProperty("fields", fieldErrors);
 

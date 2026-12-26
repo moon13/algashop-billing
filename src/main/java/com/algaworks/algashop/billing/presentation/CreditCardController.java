@@ -47,7 +47,7 @@ public class CreditCardController {
      @DeleteMapping("/{creditCardId}")
      @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID customerId, @PathVariable UUID creditCardId){
-            creditCardManagementService.delete(creditCardId, customerId);
+          creditCardManagementService.delete(customerId, creditCardId);
      }
 
 }
