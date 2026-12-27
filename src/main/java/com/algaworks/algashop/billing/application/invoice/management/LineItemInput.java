@@ -10,17 +10,18 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+import static com.algaworks.algashop.billing.domain.model.ErrorMessages.*;
+
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class LineItemInput {
-    @NotBlank
+
+    @NotBlank(message = VALIDATION_ERROR_ITEM_NAME_IS_BLANK)
     private String name;
-    @NotNull
-    @Positive
+
+    @NotNull(message = VALIDATION_ERROR_ITEM_AMOUNT_IS_NULL)
+    @Positive(message = VALIDATION_ERROR_ITEM_AMOUNT_NOT_POSITIVE)
     private BigDecimal amount;
-  //  @NotNull
-   // @Positive
-  //  private Integer quantity;
 }

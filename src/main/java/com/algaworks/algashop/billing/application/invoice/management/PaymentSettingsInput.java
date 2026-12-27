@@ -9,13 +9,16 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.UUID;
+import static com.algaworks.algashop.billing.domain.model.ErrorMessages.VALIDATION_ERROR_PAYMENT_METHOD_IS_NULL;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class PaymentSettingsInput {
-    @NotNull
+
+    @NotNull(message = VALIDATION_ERROR_PAYMENT_METHOD_IS_NULL)
     private PaymentMethod method;
+
     private UUID creditCardId;
 }

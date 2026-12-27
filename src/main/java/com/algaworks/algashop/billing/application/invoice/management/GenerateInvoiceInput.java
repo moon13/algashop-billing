@@ -13,20 +13,29 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.algaworks.algashop.billing.domain.model.ErrorMessages.*;
+
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class GenerateInvoiceInput{
     private String orderId;
-    @NotNull
+
+    @NotNull(message = VALIDATION_ERROR_CUSTOMER_ID_IS_NULL)
     private UUID customerId;
-    @NotNull
+
+    @NotNull(message = VALIDATION_ERROR_PAYMENT_SETTINGS_IS_NULL)
     @Valid
     private PaymentSettingsInput paymentSettings;
-    @NotNull
+
+    @NotNull(message = VALIDATION_ERROR_PAYER_IS_NULL)
     @Valid
     private PayerData payer;
-    @NotEmpty
-    private List<@NotNull @Valid LineItemInput> items;
+
+    @NotEmpty(message = VALIDATION_ERROR_ITEMS_IS_EMPTY)
+    private List<
+            @NotNull(message = VALIDATION_ERROR_ITEM_IS_NULL)
+            @Valid LineItemInput
+            > items;
 }

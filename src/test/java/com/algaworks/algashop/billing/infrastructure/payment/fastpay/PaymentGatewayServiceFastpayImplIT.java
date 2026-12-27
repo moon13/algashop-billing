@@ -18,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 import com.algaworks.algashop.billing.presentation.BadGatewayException;
 import com.algaworks.algashop.billing.presentation.GatewayTimeoutException;
+import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 
@@ -87,7 +88,7 @@ class PaymentGatewayServiceFastpayImplIT extends AbstractFastpayIT {
     public void shouldThrowBadGatewayExceptionWhenFastpayReturnsServerError() {
         PaymentRequest request = createPaymentRequest();
 
-        wireMockFastpay.stubFor(
+        StubMapping serverErrorStub = wireMockFastpay.stubFor(
                 post(urlEqualTo("/api/v1/payments"))
                         .atPriority(1)
                         .willReturn(
@@ -98,40 +99,29 @@ class PaymentGatewayServiceFastpayImplIT extends AbstractFastpayIT {
                         )
         );
 
-        Assertions.assertThatThrownBy(
-                () -> paymentGatewayServiceFastpay.capture(request)
-        ).isInstanceOf(BadGatewayException.class);
+        try {
+            Assertions.assertThatThrownBy(
+                    () -> paymentGatewayServiceFastpay.capture(request)
+            ).isInstanceOf(BadGatewayException.class);
+
+        } finally {
+            wireMockFastpay.removeStub(serverErrorStub);
+        }
     }
 
     @Test
     public void shouldProcessPaymentWithCreditCard() {
-        LimitedCreditCard limitedCreditCard = registerCard();
 
-        CreditCard creditCard = CreditCard.brandNew(
-                validCustomerId,
-                limitedCreditCard.getLastNumbers(),
-                limitedCreditCard.getBrand(),
-                limitedCreditCard.getExpMonth(),
-                limitedCreditCard.getExpYear(),
-                limitedCreditCard.getGatewayCode()
-        );
-
-        creditCardRepository.save(creditCard);
-
-        UUID invoiceId = UUID.randomUUID();
-
-        PaymentRequest request = PaymentRequest.builder()
-                .method(PaymentMethod.CREDIT_CARD)
-                .amount(new BigDecimal("1000.00"))
-                .invoiceId(invoiceId)
-                .creditCardId(creditCard.getId())
-                .payer(InvoiceTestDataBuilder.aPayer())
-                .build();
+        PaymentRequest request = createPaymentRequest();
 
         Payment payment = paymentGatewayServiceFastpay.capture(request);
 
-        Assertions.assertThat(payment.getInvoiceId()).isEqualTo(invoiceId);
-        System.out.println(payment.getGatewayCode());
+        Assertions.assertThat(payment.getInvoiceId())
+                .isEqualTo(request.getInvoiceId());
+
+        Assertions.assertThat(payment.getGatewayCode())
+                .isNotBlank();
+
     }
 
 }

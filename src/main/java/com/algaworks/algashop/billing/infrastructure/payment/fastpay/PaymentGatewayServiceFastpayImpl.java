@@ -101,14 +101,16 @@ public class PaymentGatewayServiceFastpayImpl implements PaymentGatewayService {
         try {
             fastpayPaymentMethod = FastpayPaymentMethod.valueOf(response.getMethod());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Unknown payment method: " + response.getMethod());
+            throw new IllegalArgumentException(
+                    "Unknown payment method: " + response.getMethod(), e);
         }
 
         FastpayPaymentStatus fastpayPaymentStatus;
         try {
             fastpayPaymentStatus = FastpayPaymentStatus.valueOf(response.getStatus());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Unknown payment status: " + response.getStatus());
+            throw new IllegalArgumentException(
+                    "Unknown payment status: " + response.getStatus(), e);
         }
 
         builder.method(FastpayEnumConverter.convert(fastpayPaymentMethod));
