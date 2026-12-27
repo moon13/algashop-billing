@@ -1,6 +1,5 @@
 package com.algaworks.algashop.billing.infrastructure.payment.fastpay;
 
-import com.algaworks.algashop.billing.infrastructure.creditcard.fastpay.FastpayCreditCardAPIClient;
 import com.algaworks.algashop.billing.infrastructure.payment.AlgaShopPaymentProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,7 +8,7 @@ import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 @Configuration
-public class FastpayFastpayPaymentAPIClientConfig {
+public class FastpayPaymentAPIClientConfig {
 
     @Bean
     public FastpayPaymentAPIClient fastpayPaymentAPIClient(

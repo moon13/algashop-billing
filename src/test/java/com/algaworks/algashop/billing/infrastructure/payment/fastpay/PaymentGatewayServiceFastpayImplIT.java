@@ -16,6 +16,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+import com.algaworks.algashop.billing.presentation.BadGatewayException;
+import com.algaworks.algashop.billing.presentation.GatewayTimeoutException;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -38,6 +42,65 @@ class PaymentGatewayServiceFastpayImplIT extends AbstractFastpayIT {
     @AfterAll
     static void afterAll() {
         stopMock();
+    }
+
+    private PaymentRequest createPaymentRequest() {
+        LimitedCreditCard limitedCreditCard = registerCard();
+
+        CreditCard creditCard = CreditCard.brandNew(
+                validCustomerId,
+                limitedCreditCard.getLastNumbers(),
+                limitedCreditCard.getBrand(),
+                limitedCreditCard.getExpMonth(),
+                limitedCreditCard.getExpYear(),
+                limitedCreditCard.getGatewayCode()
+        );
+
+        creditCardRepository.save(creditCard);
+
+        return PaymentRequest.builder()
+                .method(PaymentMethod.CREDIT_CARD)
+                .amount(new BigDecimal("1000.00"))
+                .invoiceId(UUID.randomUUID())
+                .creditCardId(creditCard.getId())
+                .payer(InvoiceTestDataBuilder.aPayer())
+                .build();
+    }
+
+    @Test
+    public void shouldThrowGatewayTimeoutExceptionWhenFastpayIsUnavailable() {
+        PaymentRequest request = createPaymentRequest();
+
+        wireMockFastpay.stop();
+
+        try {
+            Assertions.assertThatThrownBy(
+                    () -> paymentGatewayServiceFastpay.capture(request)
+            ).isInstanceOf(GatewayTimeoutException.class);
+
+        } finally {
+            wireMockFastpay.start();
+        }
+    }
+
+    @Test
+    public void shouldThrowBadGatewayExceptionWhenFastpayReturnsServerError() {
+        PaymentRequest request = createPaymentRequest();
+
+        wireMockFastpay.stubFor(
+                post(urlEqualTo("/api/v1/payments"))
+                        .atPriority(1)
+                        .willReturn(
+                                aResponse()
+                                        .withStatus(500)
+                                        .withHeader("Content-Type", "application/json")
+                                        .withBody("{\"message\":\"Internal Server Error\"}")
+                        )
+        );
+
+        Assertions.assertThatThrownBy(
+                () -> paymentGatewayServiceFastpay.capture(request)
+        ).isInstanceOf(BadGatewayException.class);
     }
 
     @Test
