@@ -32,7 +32,7 @@ public class InvoiceManagementApplicationService {
     public UUID generate(GenerateInvoiceInput input) {
         PaymentSettingsInput paymentSettings = input.getPaymentSettings();
 
-        verifyCreditCardId(input.getCustomerId(), paymentSettings.getCreditCardId());
+        verifyCreditCardId(input.getCustomerId(), paymentSettings);
 
         Payer payer = convertToPayer(input.getPayer());
         Set<LineItem> items = convertToLineItems(input.getItems());
@@ -105,9 +105,18 @@ public class InvoiceManagementApplicationService {
                 .build();
     }
 
-    private void verifyCreditCardId(UUID customerId, UUID creditCardId) {
-        if (creditCardId != null &&
-                creditCardRepository.findByCustomerIdAndId(customerId, creditCardId).isEmpty()) {
+    private void verifyCreditCardId(UUID customerId, PaymentSettingsInput paymentSettings) {
+        if (paymentSettings.getMethod() != PaymentMethod.CREDIT_CARD) {
+            //Ignora caso fluxo não seja de cartão
+            return;
+        }
+
+        UUID creditCardId = paymentSettings.getCreditCardId();
+        if (creditCardId == null) {
+            throw new CreditCardNotFoundException();
+        }
+
+        if (creditCardRepository.findByCustomerIdAndId(customerId, creditCardId).isEmpty()) {
             throw new CreditCardNotFoundException();
         }
     }

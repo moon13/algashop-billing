@@ -28,4 +28,7 @@ public class ErrorMessages {
 
     public static final String VALIDATION_ERROR_ITEM_AMOUNT_NOT_POSITIVE =
             "Item amount must be greater than zero";
+
+    public static final String VALIDATION_ERROR_EMAIL_IS_INVALID =
+            "Email must be valid";
 }

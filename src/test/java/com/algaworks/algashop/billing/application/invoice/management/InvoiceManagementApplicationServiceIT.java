@@ -86,6 +86,27 @@ class InvoiceManagementApplicationServiceIT {
       }
 
       @Test
+      public void shouldNotCreateInvoiceWhenCreditCardIdIsNull() {
+
+            GenerateInvoiceInput input = GenerateInvoiceInputTestDataBuilder
+                    .anInput()
+                    .build();
+
+            input.setPaymentSettings(
+                    PaymentSettingsInput.builder()
+                            .method(PaymentMethod.CREDIT_CARD)
+                            .creditCardId(null)
+                            .build()
+            );
+
+            Assertions.assertThatThrownBy(() -> applicationService.generate(input))
+                    .isInstanceOf(CreditCardNotFoundException.class);
+
+            Assertions.assertThat(invoiceRepository.existsByOrderId(input.getOrderId()))
+                    .isFalse();
+      }
+
+      @Test
       public void shouldNotCreateInvoiceWhenCreditCardCustomerIdIsDifferentFromInvoiceCustomerId() {
 
             UUID customerAId = UUID.randomUUID();
@@ -148,8 +169,10 @@ class InvoiceManagementApplicationServiceIT {
 
       @Test
       public void shouldGenerateInvoiceWithGatewayBalanceAsPayment() {
-            UUID customerId = UUID.randomUUID();
-            GenerateInvoiceInput input = GenerateInvoiceInputTestDataBuilder.anInput().build();
+
+            GenerateInvoiceInput input = GenerateInvoiceInputTestDataBuilder
+                    .anInput()
+                    .build();
 
             input.setPaymentSettings(
                     PaymentSettingsInput.builder()
@@ -163,6 +186,7 @@ class InvoiceManagementApplicationServiceIT {
 
             Assertions.assertThat(invoice.getStatus()).isEqualTo(InvoiceStatus.UNPAID);
             Assertions.assertThat(invoice.getOrderId()).isEqualTo(input.getOrderId());
+            Assertions.assertThat(invoice.getPaymentSettings().getCreditCardId()).isNull();
 
             Mockito.verify(invoicingService).issue(any(), any(), any(), any());
       }

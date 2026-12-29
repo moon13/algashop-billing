@@ -12,6 +12,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.Email;
+import static com.algaworks.algashop.billing.domain.model.ErrorMessages.VALIDATION_ERROR_EMAIL_IS_INVALID;
 
 @Data
 @NoArgsConstructor
@@ -23,6 +25,7 @@ public class PayerData {
     @NotBlank
     private String document;
     @NotBlank
+    @Email(message = VALIDATION_ERROR_EMAIL_IS_INVALID)
     private String email;
     @NotBlank
     private String phone;
